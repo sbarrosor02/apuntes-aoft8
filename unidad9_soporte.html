@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unidad 9 — Aplicación de Técnicas de Soporte</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,500;0,700;1,300&family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #0d0f12;
+    --surface:  #13161c;
+    --border:   #1f2530;
+    --accent:   #e8c547;
+    --accent2:  #4ecdc4;
+    --danger:   #ff6b6b;
+    --muted:    #4a5568;
+    --text:     #c9d1e0;
+    --textdim:  #7a8599;
+    --mono:     'JetBrains Mono', monospace;
+    --serif:    'DM Serif Display', serif;
+    --sans:     'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-weight: 300;
+    line-height: 1.7;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* — Noise overlay — */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.025;
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  /* — Sidebar nav — */
+  nav {
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: 240px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 2rem 0;
+    z-index: 50;
+    overflow-y: auto;
+  }
+
+  nav .nav-brand {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0 1.5rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1.5rem;
+  }
+
+  nav .nav-brand span {
+    display: block;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.02em;
+    margin-top: 0.3rem;
+  }
+
+  nav ul { list-style: none; padding: 0 0.75rem; }
+
+  nav ul li a {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--textdim);
+    text-decoration: none;
+    padding: 0.5rem 0.75rem;
+    border-radius: 4px;
+    transition: all 0.15s;
+    letter-spacing: 0.02em;
+  }
+
+  nav ul li a:hover {
+    color: var(--accent);
+    background: rgba(232,197,71,0.07);
+  }
+
+  nav ul li a .idx {
+    color: var(--muted);
+    font-size: 0.6rem;
+    min-width: 1.2rem;
+  }
+
+  /* — Main — */
+  main {
+    margin-left: 240px;
+    padding: 0;
+  }
+
+  /* — Hero — */
+  .hero {
+    position: relative;
+    padding: 5rem 4rem 4rem;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    right: -80px; top: -80px;
+    width: 420px; height: 420px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(232,197,71,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero .unit-tag {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .hero .unit-tag::before {
+    content: '';
+    display: block;
+    width: 2rem;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 4vw, 3.4rem);
+    font-weight: 400;
+    line-height: 1.15;
+    color: #fff;
+    max-width: 680px;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero p {
+    font-size: 0.95rem;
+    color: var(--textdim);
+    max-width: 560px;
+    line-height: 1.8;
+  }
+
+  .hero .meta {
+    display: flex;
+    gap: 2rem;
+    margin-top: 2rem;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .hero .meta span { color: var(--textdim); }
+
+  /* — Content wrapper — */
+  .content { padding: 0 4rem 6rem; }
+
+  /* — Section — */
+  .section {
+    padding: 3.5rem 0;
+    border-bottom: 1px solid var(--border);
+    opacity: 0;
+    transform: translateY(18px);
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .section:nth-child(1) { animation-delay: 0.1s; }
+  .section:nth-child(2) { animation-delay: 0.2s; }
+  .section:nth-child(3) { animation-delay: 0.3s; }
+  .section:nth-child(4) { animation-delay: 0.4s; }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: none; }
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .section-num {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--accent);
+    background: rgba(232,197,71,0.1);
+    border: 1px solid rgba(232,197,71,0.25);
+    padding: 0.2rem 0.6rem;
+    border-radius: 3px;
+    letter-spacing: 0.1em;
+    flex-shrink: 0;
+  }
+
+  .section h2 {
+    font-family: var(--serif);
+    font-size: 1.7rem;
+    font-weight: 400;
+    color: #fff;
+    line-height: 1.2;
+  }
+
+  /* — Cards grid — */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    margin: 1.5rem 0;
+  }
+
+  .card {
+    background: var(--surface);
+    padding: 1.5rem;
+    transition: background 0.15s;
+  }
+
+  .card:hover { background: #171b24; }
+
+  .card-icon {
+    font-size: 1.4rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .card h3 {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--accent2);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  .card p {
+    font-size: 0.88rem;
+    color: var(--textdim);
+    line-height: 1.65;
+  }
+
+  /* — Table — */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin: 1.5rem 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+  }
+
+  thead tr {
+    background: rgba(232,197,71,0.08);
+    border-bottom: 1px solid var(--border);
+  }
+
+  thead th {
+    padding: 0.85rem 1.2rem;
+    text-align: left;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 700;
+    font-size: 0.68rem;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+  tbody td {
+    padding: 0.85rem 1.2rem;
+    color: var(--textdim);
+    vertical-align: top;
+  }
+
+  tbody td:first-child { color: var(--text); font-weight: 500; }
+
+  /* — Callout — */
+  .callout {
+    border-left: 3px solid;
+    padding: 1.1rem 1.5rem;
+    border-radius: 0 6px 6px 0;
+    margin: 1.5rem 0;
+    font-size: 0.88rem;
+  }
+
+  .callout.tip  { border-color: var(--accent2); background: rgba(78,205,196,0.06); }
+  .callout.warn { border-color: var(--accent);  background: rgba(232,197,71,0.06); }
+  .callout.info { border-color: var(--muted);   background: rgba(74,85,104,0.15); }
+
+  .callout strong {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 0.35rem;
+  }
+
+  .callout.tip  strong { color: var(--accent2); }
+  .callout.warn strong { color: var(--accent); }
+  .callout.info strong { color: var(--textdim); }
+
+  /* — Numbered steps — */
+  .steps { margin: 1.5rem 0; }
+
+  .step {
+    display: flex;
+    gap: 1.2rem;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .step:last-child { border-bottom: none; }
+
+  .step-num {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--bg);
+    background: var(--accent);
+    min-width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+  }
+
+  .step-body h4 {
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 0.3rem;
+  }
+
+  .step-body p {
+    font-size: 0.86rem;
+    color: var(--textdim);
+  }
+
+  /* — Tag list — */
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1rem 0;
+  }
+
+  .tag {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    padding: 0.25rem 0.7rem;
+    border-radius: 2px;
+    letter-spacing: 0.06em;
+  }
+
+  .tag.green  { background: rgba(78,205,196,0.1); color: var(--accent2); border: 1px solid rgba(78,205,196,0.2); }
+  .tag.yellow { background: rgba(232,197,71,0.1); color: var(--accent);  border: 1px solid rgba(232,197,71,0.2); }
+  .tag.red    { background: rgba(255,107,107,0.1); color: var(--danger); border: 1px solid rgba(255,107,107,0.2); }
+  .tag.gray   { background: rgba(74,85,104,0.2);  color: var(--textdim); border: 1px solid var(--border); }
+
+  /* — Prose — */
+  .prose { font-size: 0.92rem; color: var(--textdim); line-height: 1.85; }
+  .prose + .prose { margin-top: 0.75rem; }
+  .prose strong { color: var(--text); font-weight: 500; }
+
+  /* — Two-col — */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin: 1.5rem 0;
+  }
+
+  @media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
+
+  .col-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.5rem;
+  }
+
+  .col-box h4 {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+
+  .col-box.a h4 { color: var(--accent2); }
+  .col-box.b h4 { color: var(--accent); }
+
+  .col-box ul {
+    list-style: none;
+    padding: 0;
+    font-size: 0.86rem;
+    color: var(--textdim);
+  }
+
+  .col-box ul li {
+    padding: 0.3rem 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 0.6rem;
+  }
+
+  .col-box ul li:last-child { border-bottom: none; }
+
+  .col-box ul li::before {
+    content: '›';
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  /* — Priority badge — */
+  .priority {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.6rem;
+    border-radius: 2px;
+    font-weight: 700;
+  }
+
+  .priority.p1 { background: rgba(255,107,107,0.15); color: var(--danger);  border: 1px solid rgba(255,107,107,0.3); }
+  .priority.p2 { background: rgba(232,197,71,0.15);  color: var(--accent);  border: 1px solid rgba(232,197,71,0.3); }
+  .priority.p3 { background: rgba(78,205,196,0.15);  color: var(--accent2); border: 1px solid rgba(78,205,196,0.3); }
+  .priority.p4 { background: rgba(74,85,104,0.2);    color: var(--textdim); border: 1px solid var(--border); }
+
+  /* — Scrollbar — */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+  /* — Top tab bar — */
+  .topbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 46px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 1.2rem;
+    gap: 0;
+    z-index: 200;
+  }
+
+  .topbar-brand {
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    margin-right: 1.5rem;
+    padding-right: 1.5rem;
+    border-right: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .tab-btn {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--textdim);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    padding: 0 1.2rem;
+    height: 46px;
+    transition: color 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .tab-btn:hover { color: var(--text); }
+
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .tab-new {
+    font-size: 0.58rem;
+    padding: 0.15rem 0.45rem;
+    background: rgba(78,205,196,0.15);
+    color: var(--accent2);
+    border: 1px solid rgba(78,205,196,0.3);
+    border-radius: 2px;
+    letter-spacing: 0.08em;
+  }
+
+  /* — Panel system — */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* offset fixed nav+topbar */
+  nav { top: 46px; }
+  main { padding-top: 46px; }
+
+  /* — Responsive — */
+  @media (max-width: 900px) {
+    nav { display: none; }
+    main { margin-left: 0; }
+    .hero, .content { padding-left: 1.5rem; padding-right: 1.5rem; }
+  }
+
+  /* ══════════════════════════════════════
+     PANEL TRABAJO PRÁCTICO
+  ══════════════════════════════════════ */
+
+  #panel-trabajo {
+    margin-left: 240px;
+    padding: 5rem 4rem 6rem;
+    min-height: 100vh;
+  }
+
+  @media (max-width: 900px) {
+    #panel-trabajo { margin-left: 0; padding: 5rem 1.5rem 4rem; }
+  }
+
+  .task-hero { margin-bottom: 2.5rem; }
+
+  .task-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+
+  .tbadge {
+    font-family: var(--mono);
+    font-size: 0.63rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.22rem 0.65rem;
+    border-radius: 2px;
+  }
+
+  .tbadge.teal   { background: rgba(78,205,196,0.1); color: var(--accent2); border: 1px solid rgba(78,205,196,0.25); }
+  .tbadge.yellow { background: rgba(232,197,71,0.1);  color: var(--accent);  border: 1px solid rgba(232,197,71,0.25); }
+  .tbadge.gray   { background: rgba(74,85,104,0.15);  color: var(--textdim); border: 1px solid var(--border); }
+  .tbadge.red    { background: rgba(255,107,107,0.1); color: var(--danger);  border: 1px solid rgba(255,107,107,0.25); }
+
+  .task-title {
+    font-family: var(--serif);
+    font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+    font-weight: 400;
+    color: #fff;
+    line-height: 1.15;
+    margin-bottom: 0.8rem;
+  }
+
+  .task-title em { color: var(--accent2); font-style: italic; }
+
+  .task-desc {
+    font-size: 0.93rem;
+    color: var(--textdim);
+    max-width: 620px;
+    line-height: 1.85;
+  }
+
+  .task-divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 2.5rem 0;
+  }
+
+  /* Section headers dentro del trabajo */
+  .t-section { margin-bottom: 2.8rem; }
+
+  .t-section-label {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .t-section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .t-section h3 {
+    font-family: var(--serif);
+    font-size: 1.35rem;
+    font-weight: 400;
+    color: #fff;
+    margin-bottom: 0.75rem;
+  }
+
+  /* Producto chips */
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+    gap: 0.65rem;
+    margin: 1.2rem 0;
+  }
+
+  .product-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.9rem 1rem;
+    transition: all 0.15s;
+  }
+
+  .product-chip:hover {
+    border-color: rgba(78,205,196,0.4);
+    background: rgba(78,205,196,0.04);
+  }
+
+  .product-chip .pc-icon { font-size: 1.3rem; margin-bottom: 0.4rem; }
+
+  .product-chip .pc-name {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text);
+    display: block;
+    margin-bottom: 0.15rem;
+  }
+
+  .product-chip .pc-sub {
+    font-size: 0.78rem;
+    color: var(--textdim);
+  }
+
+  /* Checklist de entregables */
+  .checklist {
+    list-style: none;
+    padding: 0;
+    margin: 0.75rem 0;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    padding: 0.9rem 1.2rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.88rem;
+    color: var(--textdim);
+    transition: background 0.1s;
+  }
+
+  .checklist li:last-child { border-bottom: none; }
+  .checklist li:hover { background: rgba(255,255,255,0.02); }
+
+  .checklist li .cnum {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--bg);
+    background: var(--accent2);
+    min-width: 1.4rem;
+    height: 1.4rem;
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+
+  .checklist li strong { color: var(--text); font-weight: 500; }
+
+  /* Rúbrica */
+  .rubric-wrap {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    margin: 1rem 0;
+  }
+
+  .rubric {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.83rem;
+  }
+
+  .rubric thead tr { background: rgba(78,205,196,0.07); }
+
+  .rubric thead th {
+    padding: 0.85rem 1.1rem;
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .rubric tbody tr { border-bottom: 1px solid var(--border); }
+  .rubric tbody tr:last-child { border-bottom: none; }
+  .rubric tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+  .rubric tbody td {
+    padding: 0.85rem 1.1rem;
+    color: var(--textdim);
+    vertical-align: top;
+    line-height: 1.55;
+  }
+
+  .rubric tbody td:first-child { color: var(--text); font-weight: 500; }
+
+  .rubric-pts {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--accent);
+  }
+
+  .rubric-total td {
+    background: rgba(232,197,71,0.06) !important;
+    border-top: 1px solid rgba(232,197,71,0.2) !important;
+    font-weight: 700;
+    color: var(--text) !important;
+  }
+
+  /* Timeline de entrega */
+  .timeline { margin: 1.2rem 0; }
+
+  .tl-row {
+    display: grid;
+    grid-template-columns: 90px 20px 1fr;
+    gap: 0 1.2rem;
+    padding-bottom: 1.6rem;
+  }
+
+  .tl-row:last-child { padding-bottom: 0; }
+
+  .tl-date {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--accent);
+    padding-top: 0.12rem;
+    text-align: right;
+    line-height: 1.4;
+  }
+
+  .tl-spine {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .tl-dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--accent2);
+    flex-shrink: 0;
+    margin-top: 0.25rem;
+  }
+
+  .tl-line {
+    flex: 1;
+    width: 1px;
+    background: var(--border);
+    margin-top: 3px;
+  }
+
+  .tl-row:last-child .tl-line { display: none; }
+
+  .tl-body h4 {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 0.25rem;
+  }
+
+  .tl-body p { font-size: 0.84rem; color: var(--textdim); }
+
+  /* Consejo highlight box */
+  .hint-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent2);
+    border-radius: 0 6px 6px 0;
+    padding: 1.1rem 1.4rem;
+    margin: 1.2rem 0;
+    font-size: 0.88rem;
+    color: var(--textdim);
+    line-height: 1.75;
+  }
+
+  .hint-box strong { color: var(--text); }
+</style>
+</head>
+<body>
+
+<!-- ─── Top Tab Bar ─── -->
+<div class="topbar">
+  <span class="topbar-brand">AOFt8 · U9</span>
+  <button class="tab-btn active" onclick="switchTab('apuntes',this)">Apuntes</button>
+  <button class="tab-btn" onclick="switchTab('trabajo',this)">Trabajo práctico <span class="tab-new">nuevo</span></button>
+</div>
+
+<!-- ═══════════════════════════════════════
+     PANEL 1: APUNTES
+════════════════════════════════════════ -->
+<div class="panel active" id="panel-apuntes">
+
+<!-- ─── Sidebar ─── -->
+<nav>
+  <div class="nav-brand">
+    Apuntes AOFt8<span>Unidad 9</span>
+  </div>
+  <ul>
+    <li><a href="#tipos"><span class="idx">01</span> Tipos de soporte</a></li>
+    <li><a href="#guias"><span class="idx">02</span> Guías y manuales</a></li>
+    <li><a href="#formacion"><span class="idx">03</span> Formación al usuario</a></li>
+    <li><a href="#incidencias"><span class="idx">04</span> Resolución de incidencias</a></li>
+  </ul>
+</nav>
+
+<!-- ─── Main ─── -->
+<main>
+
+  <!-- Hero -->
+  <header class="hero">
+    <div class="unit-tag">Unidad 9</div>
+    <h1>Aplicación de técnicas de <em>soporte</em></h1>
+    <p>Conceptos fundamentales sobre los tipos de asistencia técnica, elaboración de documentación, metodologías de formación y gestión de incidencias.</p>
+    <div class="meta">
+      MÓDULO AOFt8 &nbsp;·&nbsp; <span>Resultados de aprendizaje</span> &nbsp;·&nbsp; 2025–2026
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- ══════════════════════════════════════════════
+         SECCIÓN 1 — Tipos de soporte
+    ═══════════════════════════════════════════════ -->
+    <section class="section" id="tipos">
+      <div class="section-header">
+        <span class="section-num">01</span>
+        <h2>Tipos de soporte y asistencia al usuario</h2>
+      </div>
+
+      <p class="prose">El soporte técnico es el conjunto de servicios prestados para ayudar a los usuarios a resolver problemas relacionados con productos tecnológicos. Se organiza en <strong>niveles o tiers</strong> según la complejidad de la incidencia.</p>
+
+      <div class="cards">
+        <div class="card">
+          <div class="card-icon">🖥️</div>
+          <h3>Soporte Presencial</h3>
+          <p>El técnico se desplaza al puesto del usuario. Permite diagnóstico directo y resolución inmediata. Implica mayor coste y tiempo.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">📞</div>
+          <h3>Soporte Remoto</h3>
+          <p>Asistencia por teléfono, videollamada o herramientas de control remoto (TeamViewer, AnyDesk, RDP). Reduce tiempos de respuesta.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">📧</div>
+          <h3>Soporte por Correo / Ticket</h3>
+          <p>Gestión asíncrona mediante sistemas de tickets (Jira, Zendesk, Freshdesk). Deja trazabilidad completa de la incidencia.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">💬</div>
+          <h3>Soporte Self-Service</h3>
+          <p>FAQs, bases de conocimiento, wikis y chatbots. El usuario resuelve dudas sin intervención del técnico.</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nivel</th>
+              <th>Denominación</th>
+              <th>Alcance</th>
+              <th>Quién atiende</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Nivel 0</td>
+              <td>Autoservicio</td>
+              <td>Consultas básicas mediante documentación o FAQ</td>
+              <td>El propio usuario</td>
+            </tr>
+            <tr>
+              <td>Nivel 1</td>
+              <td>Help Desk</td>
+              <td>Registro, clasificación y resolución de problemas comunes</td>
+              <td>Agente de soporte</td>
+            </tr>
+            <tr>
+              <td>Nivel 2</td>
+              <td>Soporte técnico</td>
+              <td>Problemas complejos que requieren conocimientos técnicos avanzados</td>
+              <td>Técnico especialista</td>
+            </tr>
+            <tr>
+              <td>Nivel 3</td>
+              <td>Ingeniería / Producto</td>
+              <td>Bugs, fallos de sistema, modificaciones en el software/hardware</td>
+              <td>Desarrollador / Proveedor</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout warn">
+        <strong>⚡ Concepto clave</strong>
+        El <strong>SLA (Service Level Agreement)</strong> define los tiempos máximos de respuesta y resolución pactados con el cliente para cada nivel de prioridad. Su incumplimiento puede acarrear penalizaciones contractuales.
+      </div>
+
+      <h3 style="font-family:var(--mono);font-size:0.82rem;color:var(--textdim);letter-spacing:0.1em;text-transform:uppercase;margin:1.5rem 0 0.75rem;">Canales de soporte más utilizados</h3>
+      <div class="tags">
+        <span class="tag green">Teléfono</span>
+        <span class="tag green">Chat en tiempo real</span>
+        <span class="tag yellow">Correo electrónico</span>
+        <span class="tag yellow">Portal de tickets</span>
+        <span class="tag gray">Foros de comunidad</span>
+        <span class="tag gray">Base de conocimiento</span>
+        <span class="tag red">Escalado a proveedor</span>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════
+         SECCIÓN 2 — Guías y manuales
+    ═══════════════════════════════════════════════ -->
+    <section class="section" id="guias">
+      <div class="section-header">
+        <span class="section-num">02</span>
+        <h2>Elaboración de guías y manuales de uso</h2>
+      </div>
+
+      <p class="prose">La documentación técnica es el pilar del soporte. Un buen manual reduce drásticamente el volumen de incidencias repetitivas y empodera al usuario para resolver problemas de forma autónoma.</p>
+
+      <div class="two-col">
+        <div class="col-box a">
+          <h4>Tipos de documentos</h4>
+          <ul>
+            <li>Manual de usuario (paso a paso)</li>
+            <li>Guía de inicio rápido (Quick Start)</li>
+            <li>FAQ (Preguntas frecuentes)</li>
+            <li>Manual del administrador</li>
+            <li>Notas de versión (Release Notes)</li>
+            <li>Procedimientos de instalación</li>
+            <li>Guías de resolución de problemas</li>
+          </ul>
+        </div>
+        <div class="col-box b">
+          <h4>Principios de redacción técnica</h4>
+          <ul>
+            <li>Lenguaje claro, sin tecnicismos innecesarios</li>
+            <li>Estructura lógica y secuencial</li>
+            <li>Capturas de pantalla anotadas</li>
+            <li>Procedimientos numerados</li>
+            <li>Glosario de términos al final</li>
+            <li>Versión y fecha de actualización visibles</li>
+            <li>Adaptado al perfil del destinatario</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 style="font-family:var(--serif);font-size:1.2rem;font-weight:400;color:#fff;margin:1.5rem 0 1rem;">Estructura de un manual de usuario</h3>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h4>Portada e índice</h4>
+            <p>Título del software, versión, fecha, empresa y tabla de contenidos navegable.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h4>Introducción y objetivos</h4>
+            <p>Descripción del programa, a quién va dirigido y qué aprenderá el lector.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h4>Requisitos e instalación</h4>
+            <p>Hardware/software necesario, pasos de instalación y configuración inicial.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <h4>Descripción de la interfaz</h4>
+            <p>Captura general con etiquetas identificando cada elemento de la pantalla principal.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <h4>Procedimientos por tarea</h4>
+            <p>Cada funcionalidad se describe en pasos numerados con capturas ilustrativas.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">6</div>
+          <div class="step-body">
+            <h4>Resolución de problemas comunes</h4>
+            <p>Tabla de errores frecuentes con su causa probable y solución recomendada.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">7</div>
+          <div class="step-body">
+            <h4>Glosario y contacto de soporte</h4>
+            <p>Definición de términos técnicos y canales para escalar incidencias no resueltas.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout tip">
+        <strong>💡 Buena práctica</strong>
+        Utiliza herramientas como <strong>MkDocs</strong>, <strong>Confluence</strong> o <strong>Notion</strong> para documentación viva. Integrar la documentación con el repositorio de código (docs-as-code) garantiza que se actualice al mismo tiempo que el software.
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════
+         SECCIÓN 3 — Formación al usuario
+    ═══════════════════════════════════════════════ -->
+    <section class="section" id="formacion">
+      <div class="section-header">
+        <span class="section-num">03</span>
+        <h2>Formación al usuario</h2>
+      </div>
+
+      <p class="prose">La formación es la estrategia más eficaz para reducir incidencias futuras. Invertir en el aprendizaje del usuario disminuye la carga sobre el equipo de soporte a largo plazo.</p>
+
+      <div class="cards">
+        <div class="card">
+          <div class="card-icon">🧑‍🏫</div>
+          <h3>Formación Presencial</h3>
+          <p>Sesiones en aula o en el puesto de trabajo. Alta interactividad y feedback inmediato. Ideal para implantaciones nuevas.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🖥️</div>
+          <h3>E-Learning / LMS</h3>
+          <p>Plataformas como Moodle, Canvas o TalentLMS. El usuario aprende a su ritmo. Escalable para grandes organizaciones.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🎥</div>
+          <h3>Videotutoriales</h3>
+          <p>Grabaciones paso a paso con herramientas como OBS, Loom o Camtasia. Reutilizables y accesibles en cualquier momento.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🔄</div>
+          <h3>Formación On-the-Job</h3>
+          <p>El técnico acompaña al usuario mientras trabaja. Muy efectivo pero costoso en tiempo del formador.</p>
+        </div>
+      </div>
+
+      <h3 style="font-family:var(--serif);font-size:1.2rem;font-weight:400;color:#fff;margin:1.5rem 0 1rem;">Fases de un plan de formación</h3>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">A</div>
+          <div class="step-body">
+            <h4>Análisis de necesidades (Training Needs Analysis)</h4>
+            <p>Detectar qué tareas no dominan los usuarios y qué brechas de conocimiento existen.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">B</div>
+          <div class="step-body">
+            <h4>Diseño de contenidos</h4>
+            <p>Definir objetivos de aprendizaje, secuencia didáctica y formato de los materiales.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">C</div>
+          <div class="step-body">
+            <h4>Desarrollo e impartición</h4>
+            <p>Crear los materiales y ejecutar la formación en el canal elegido (presencial, online, híbrido).</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">D</div>
+          <div class="step-body">
+            <h4>Evaluación y seguimiento</h4>
+            <p>Medir el grado de aprendizaje (tests, ejercicios prácticos) y monitorizar si disminuyen las incidencias relacionadas.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout info">
+        <strong>📚 Modelo de Kirkpatrick</strong>
+        Para evaluar la eficacia de la formación se usa el modelo de Kirkpatrick con 4 niveles:
+        <strong>Reacción</strong> (satisfacción del alumno) → <strong>Aprendizaje</strong> (conocimiento adquirido) → <strong>Comportamiento</strong> (cambio en el trabajo) → <strong>Resultados</strong> (impacto en la organización).
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════
+         SECCIÓN 4 — Resolución de incidencias
+    ═══════════════════════════════════════════════ -->
+    <section class="section" id="incidencias">
+      <div class="section-header">
+        <span class="section-num">04</span>
+        <h2>Resolución de incidencias</h2>
+      </div>
+
+      <p class="prose">Una <strong>incidencia</strong> es cualquier evento no planificado que interrumpe o degrada un servicio. La gestión de incidencias sigue marcos de trabajo como <strong>ITIL</strong> para garantizar respuestas estructuradas y trazables.</p>
+
+      <h3 style="font-family:var(--serif);font-size:1.2rem;font-weight:400;color:#fff;margin:1.5rem 0 1rem;">Ciclo de vida de una incidencia</h3>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h4>Detección y registro</h4>
+            <p>El usuario reporta la incidencia (llamada, correo, ticket). Se registra con todos los datos: usuario, fecha/hora, descripción, equipo afectado.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h4>Clasificación y priorización</h4>
+            <p>Se asigna categoría (hardware, software, red, acceso…) y nivel de prioridad según impacto y urgencia.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h4>Diagnóstico inicial</h4>
+            <p>El nivel 1 intenta resolver con procedimientos estándar. Si no es posible, se escala al nivel superior.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <h4>Investigación y resolución</h4>
+            <p>El técnico especialista identifica la causa raíz y aplica la solución definitiva o un workaround temporal.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <h4>Verificación con el usuario</h4>
+            <p>Se confirma con el usuario afectado que el servicio ha vuelto a la normalidad antes de cerrar el ticket.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">6</div>
+          <div class="step-body">
+            <h4>Cierre y documentación</h4>
+            <p>Se documenta la solución en la base de conocimiento para acelerar resoluciones futuras similares.</p>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="font-family:var(--serif);font-size:1.2rem;font-weight:400;color:#fff;margin:2rem 0 1rem;">Niveles de prioridad (Matriz Impacto / Urgencia)</h3>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Prioridad</th>
+              <th>Descripción</th>
+              <th>Tiempo respuesta</th>
+              <th>Ejemplo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="priority p1">P1 Crítica</span></td>
+              <td>Servicio caído, impacto total en la organización</td>
+              <td>15 min</td>
+              <td>Caída del servidor de producción</td>
+            </tr>
+            <tr>
+              <td><span class="priority p2">P2 Alta</span></td>
+              <td>Funcionalidad principal degradada, usuarios bloqueados</td>
+              <td>1 hora</td>
+              <td>Fallo en el acceso al ERP</td>
+            </tr>
+            <tr>
+              <td><span class="priority p3">P3 Media</span></td>
+              <td>Funcionalidad secundaria afectada, existe workaround</td>
+              <td>4 horas</td>
+              <td>Error en un informe puntual</td>
+            </tr>
+            <tr>
+              <td><span class="priority p4">P4 Baja</span></td>
+              <td>Consultas, mejoras o incidencias menores sin urgencia</td>
+              <td>24–72 horas</td>
+              <td>Cambio de contraseña por caducidad</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="two-col" style="margin-top:1.5rem;">
+        <div class="col-box a">
+          <h4>Herramientas de ticketing</h4>
+          <ul>
+            <li>Jira Service Management</li>
+            <li>Zendesk</li>
+            <li>Freshdesk</li>
+            <li>ServiceNow</li>
+            <li>GLPI (software libre)</li>
+            <li>osTicket (software libre)</li>
+          </ul>
+        </div>
+        <div class="col-box b">
+          <h4>Buenas prácticas ITIL</h4>
+          <ul>
+            <li>Separar incidencias de problemas (Problem Mgmt)</li>
+            <li>Mantener una CMDB actualizada</li>
+            <li>Registrar siempre la causa raíz</li>
+            <li>Revisar SLA periódicamente</li>
+            <li>Informar al usuario del estado en todo momento</li>
+            <li>Analizar métricas: MTTR, First Call Resolution</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout warn">
+        <strong>⚠️ Distinción importante</strong>
+        <strong>Incidencia</strong> = interrupción no planificada de un servicio (se soluciona lo antes posible).<br>
+        <strong>Problema</strong> = causa raíz subyacente de una o varias incidencias (requiere investigación a fondo para eliminarlo permanentemente).
+      </div>
+
+      <h3 style="font-family:var(--serif);font-size:1.2rem;font-weight:400;color:#fff;margin:1.5rem 0 1rem;">Indicadores clave (KPIs) de soporte</h3>
+      <div class="tags">
+        <span class="tag green">MTTR – Tiempo medio de resolución</span>
+        <span class="tag green">FCR – Resolución en primera llamada</span>
+        <span class="tag yellow">Tasa de escalado</span>
+        <span class="tag yellow">Backlog de tickets abiertos</span>
+        <span class="tag gray">NPS de soporte</span>
+        <span class="tag gray">Coste por incidencia</span>
+        <span class="tag red">SLA breach rate</span>
+      </div>
+    </section>
+
+  </div><!-- /content -->
+</main>
+
+</div><!-- /panel-apuntes -->
+
+<!-- ═══════════════════════════════════════
+     PANEL 2: TRABAJO PRÁCTICO
+════════════════════════════════════════ -->
+<div class="panel" id="panel-trabajo">
+
+  <!-- Hero del trabajo -->
+  <div class="task-hero">
+    <div class="task-meta-row">
+      <span class="tbadge teal">Trabajo práctico</span>
+      <span class="tbadge yellow">Unidad 9</span>
+      <span class="tbadge gray">Individual o parejas</span>
+      <span class="tbadge red">Entrega obligatoria</span>
+    </div>
+    <h1 class="task-title">Crea una <em>guía de usuario</em><br>para tu aplicación favorita</h1>
+    <p class="task-desc">
+      Pon en práctica los contenidos de la unidad elaborando un manual de usuario real y completo
+      para una aplicación de tu elección. El objetivo es que cualquier persona sin conocimientos
+      previos pueda usar el software leyendo únicamente tu guía.
+    </p>
+  </div>
+
+  <hr class="task-divider">
+
+  <!-- 1. Descripción -->
+  <div class="t-section">
+    <div class="t-section-label">01 — Descripción del trabajo</div>
+    <h3>¿Qué hay que hacer?</h3>
+    <p class="prose" style="margin-bottom:0.75rem;">
+      Seleccionarás <strong>una aplicación de escritorio, web o móvil</strong> y redactarás un manual
+      de usuario completo siguiendo la estructura aprendida en clase. La guía debe ser
+      <strong>original, clara y funcional</strong>: no se admiten manuales copiados de internet ni
+      traducciones de documentación oficial existente.
+    </p>
+    <p class="prose">
+      El trabajo demuestra que sabes <strong>analizar una aplicación, estructurar información técnica
+      y comunicarla de forma comprensible</strong> para un usuario no experto.
+    </p>
+  </div>
+
+  <!-- 2. Ejemplos de productos -->
+  <div class="t-section">
+    <div class="t-section-label">02 — Elige tu producto</div>
+    <h3>Aplicaciones sugeridas <span style="font-family:var(--sans);font-size:0.85rem;color:var(--textdim);font-weight:300;">(puedes elegir cualquier otra)</span></h3>
+    <div class="product-grid">
+      <div class="product-chip">
+        <div class="pc-icon">🎵</div>
+        <span class="pc-name">Spotify</span>
+        <span class="pc-sub">Música en streaming</span>
+      </div>
+      <div class="product-chip">
+        <div class="pc-icon">🎨</div>
+        <span class="pc-name">Canva</span>
+        <span class="pc-sub">Diseño gráfico web</span>
+      </div>
+      <div class="product-chip">
+        <div class="pc-icon">📋</div>
+        <span class="pc-name">Notion</span>
+        <span class="pc-sub">Notas y organización</span>
+      </div>
+      <div class="product-chip">
+        <div class="pc-icon">💬</div>
+        <span class="pc-name">Discord</span>
+        <span class="pc-sub">Comunicación</span>
+      </div>
+      <div class="product-chip">
+        <div class="pc-icon">📊</div>
+        <span class="pc-name">Google Sheets</span>
+        <span class="pc-sub">Hojas de cálculo</span>
+      </div>
+      <div class="product-chip">
+        <div class="pc-icon">🎮</div>
+        <span class="pc-name">OBS Studio</span>
+        <span class="pc-sub">Grabación/streaming</span>
+      </div>
+      <div class="product-chip">
+        <div class="pc-icon">✏️</div>
+        <span class="pc-name">Figma</span>
+        <span class="pc-sub">Diseño UI/UX</span>
+      </div>
+      <div class="product-chip">
+        <div class="pc-icon">📦</div>
+        <span class="pc-name">Otra app</span>
+        <span class="pc-sub">Consulta con tu profesor</span>
+      </div>
+    </div>
+    <div class="hint-box">
+      <strong>Consejo:</strong> elige una aplicación que <strong>conozcas bien y uses habitualmente</strong>.
+      Explicar algo que ya dominas te permitirá centrarte en la redacción y la estructura,
+      en lugar de perder tiempo aprendiendo la herramienta.
+    </div>
+  </div>
+
+  <!-- 3. Estructura obligatoria -->
+  <div class="t-section">
+    <div class="t-section-label">03 — Estructura del manual</div>
+    <h3>Secciones obligatorias</h3>
+    <ul class="checklist">
+      <li>
+        <span class="cnum">1</span>
+        <span><strong>Portada</strong> — Nombre de la aplicación, versión, nombre del alumno/a y fecha.</span>
+      </li>
+      <li>
+        <span class="cnum">2</span>
+        <span><strong>Índice de contenidos</strong> — Con número de página o ancla de sección.</span>
+      </li>
+      <li>
+        <span class="cnum">3</span>
+        <span><strong>Introducción</strong> — Para qué sirve la aplicación, a quién va dirigida y qué aprenderá el lector con este manual.</span>
+      </li>
+      <li>
+        <span class="cnum">4</span>
+        <span><strong>Requisitos e instalación / acceso</strong> — Sistema operativo o navegador necesario, pasos para instalar o crear cuenta.</span>
+      </li>
+      <li>
+        <span class="cnum">5</span>
+        <span><strong>Descripción de la interfaz principal</strong> — Captura de pantalla anotada con al menos 6 elementos identificados.</span>
+      </li>
+      <li>
+        <span class="cnum">6</span>
+        <span><strong>Procedimientos principales</strong> — Mínimo <strong>3 tareas</strong> explicadas paso a paso con capturas. Ejemplo: crear un proyecto, compartirlo, exportarlo.</span>
+      </li>
+      <li>
+        <span class="cnum">7</span>
+        <span><strong>Preguntas frecuentes / Resolución de problemas</strong> — Al menos 4 errores o dudas comunes con su solución.</span>
+      </li>
+      <li>
+        <span class="cnum">8</span>
+        <span><strong>Glosario</strong> — Mínimo 8 términos técnicos propios de la aplicación, definidos con tus propias palabras.</span>
+      </li>
+    </ul>
+  </div>
+
+  <!-- 4. Rúbrica -->
+  <div class="t-section">
+    <div class="t-section-label">04 — Criterios de evaluación</div>
+    <h3>Rúbrica de calificación</h3>
+    <div class="rubric-wrap">
+      <table class="rubric">
+        <thead>
+          <tr>
+            <th style="width:30%">Criterio</th>
+            <th>Descripción</th>
+            <th style="width:80px;text-align:center">Puntos</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Estructura y organización</td>
+            <td>El documento contiene todas las secciones obligatorias, ordenadas lógicamente y con un índice funcional.</td>
+            <td style="text-align:center"><span class="rubric-pts">2</span></td>
+          </tr>
+          <tr>
+            <td>Claridad de la redacción</td>
+            <td>Lenguaje adaptado al usuario final (no experto), frases cortas, sin errores ortográficos graves y sin tecnicismos sin explicar.</td>
+            <td style="text-align:center"><span class="rubric-pts">2</span></td>
+          </tr>
+          <tr>
+            <td>Calidad visual y capturas</td>
+            <td>Las capturas son nítidas, están anotadas con flechas/recuadros y refuerzan el texto. El documento es visualmente coherente.</td>
+            <td style="text-align:center"><span class="rubric-pts">2</span></td>
+          </tr>
+          <tr>
+            <td>Completitud de procedimientos</td>
+            <td>Las 3 tareas están descritas paso a paso de forma que un usuario sin experiencia puede seguirlas sin ayuda adicional.</td>
+            <td style="text-align:center"><span class="rubric-pts">2</span></td>
+          </tr>
+          <tr>
+            <td>Resolución de problemas y glosario</td>
+            <td>Los problemas descritos son reales y frecuentes, las soluciones son precisas. El glosario está completo y en palabras propias.</td>
+            <td style="text-align:center"><span class="rubric-pts">2</span></td>
+          </tr>
+          <tr class="rubric-total">
+            <td colspan="2">TOTAL</td>
+            <td style="text-align:center"><span class="rubric-pts">10</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="hint-box">
+      <strong>Nota:</strong> se penalizará con hasta <strong>−1 punto</strong> el incumplimiento del formato de entrega
+      (nombre del archivo incorrecto, formato no válido, entregado fuera de plazo sin justificación).
+    </div>
+  </div>
+
+  <!-- 5. Plazos -->
+  <div class="t-section">
+    <div class="t-section-label">05 — Plazos y entrega</div>
+    <h3>Calendario del trabajo</h3>
+    <div class="timeline">
+      <div class="tl-row">
+        <div class="tl-date">Semana 1</div>
+        <div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div>
+        <div class="tl-body">
+          <h4>Elección del producto</h4>
+          <p>Comunica al profesor el nombre de la aplicación elegida para su validación.</p>
+        </div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-date">Semana 2–3</div>
+        <div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div>
+        <div class="tl-body">
+          <h4>Redacción y captura de pantallas</h4>
+          <p>Elaboración del borrador completo con todas las secciones.</p>
+        </div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-date">Semana 4</div>
+        <div class="tl-spine"><div class="tl-dot"></div><div class="tl-line"></div></div>
+        <div class="tl-body">
+          <h4>Revisión y maquetación final</h4>
+          <p>Corrección de errores, mejora visual y comprobación de que cumples todos los criterios de la rúbrica.</p>
+        </div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-date">Fin semana 4</div>
+        <div class="tl-spine"><div class="tl-dot" style="background:var(--accent)"></div><div class="tl-line"></div></div>
+        <div class="tl-body">
+          <h4>Entrega final</h4>
+          <p>Sube el documento a la plataforma en formato <strong>PDF</strong>. Nombre del archivo: <code style="font-family:var(--mono);font-size:0.82rem;background:var(--surface);padding:0.1rem 0.4rem;border-radius:3px;color:var(--accent2)">U9_GuiaUsuario_Apellido.pdf</code></p>
+        </div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-date">Semana 5</div>
+        <div class="tl-spine"><div class="tl-dot" style="background:var(--muted)"></div></div>
+        <div class="tl-body">
+          <h4>Presentación oral (opcional)</h4>
+          <p>5 minutos explicando tu manual al resto de la clase. Suma hasta 0,5 puntos extra.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Consejos finales -->
+  <div class="t-section">
+    <div class="t-section-label">06 — Consejos para un buen resultado</div>
+    <div class="cards" style="margin-top:0.75rem;">
+      <div class="card">
+        <div class="card-icon">👤</div>
+        <h3>Piensa en tu lector</h3>
+        <p>Escribe siempre pensando en alguien que nunca ha usado la app. ¿Entendería cada paso sin verte?</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">📸</div>
+        <h3>Capturas de calidad</h3>
+        <p>Usa la tecla Recortes (Win+Shift+S) o Snagit. Anota con flechas de color qué elemento se menciona en el texto.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔁</div>
+        <h3>Prueba tus pasos</h3>
+        <p>Sigue tú mismo las instrucciones que escribes. Si en algún punto te pierdes, el lector también se perderá.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">📐</div>
+        <h3>Consistencia visual</h3>
+        <p>Usa el mismo estilo de fuente, tamaño y colores en todo el documento. Un manual uniforme transmite profesionalidad.</p>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /panel-trabajo -->
+
+<script>
+  function switchTab(name, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    btn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+</script>
+
+</body>
+</html>
